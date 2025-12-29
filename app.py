@@ -1,3 +1,4 @@
+from sklearn.ensemble import RandomForestRegressor
 import streamlit as st
 import pickle
 from sklearn.preprocessing import StandardScaler
@@ -21,8 +22,31 @@ st.sidebar.title('Select House Features : ')
 st.sidebar.image('https://i.pinimg.com/originals/93/c7/44/93c744bcde1780c94bb1d3f03991f8a7.gif')
 all_value =[]
 for i in final_x:
-  result = st.sidebar.slider(f'Select {i} value')
+  min_value = final_x[i].min()
+  max_value = final_x[i].max()
+  result = st.sidebar.slider(f'Select {i} value',min_value,max_value)
   all_value.append(result)
 
-st.write(all_value)
+user_x = scaler.transform([all_value])
+
+@st.cache_data
+def ml_model(x,y):
+  model = RandomForestRegressor()
+  model.fit(x,y)
+  return model 
+
+model = ml_model(scaled_x,y)
+house_price = model.predict(user_x)[0]
+
+final_price = round(house_price * 100000,2)
+
+with st.spinner('Predicting House Price'):
+  import time
+  time.sleep(2)
+
+st.success(f'Estimated House Price is : ${final_price}')
+st.markdown('''**Design and Developed by : Prateek Patel**''')
+
+
   
+
